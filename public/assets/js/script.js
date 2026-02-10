@@ -1,0 +1,222 @@
+/* =======================
+   NAVBAR TOGGLE
+======================= */
+const navbar = document.querySelector('.navbar');
+const menuBtn = document.querySelector('.menu-btn');
+const faBars = document.querySelector('.fa-bars');
+
+if (menuBtn && navbar) {
+  menuBtn.addEventListener('click', () => {
+    navbar.classList.toggle('active');
+  });
+}
+
+if (faBars && navbar) {
+  faBars.addEventListener('click', () => {
+    navbar.classList.toggle('active');
+  });
+}
+
+/* =======================
+   HERO SLIDER
+======================= */
+if (document.querySelector('.home-slid')) {
+  new Swiper('.home-slid', {
+    navigation: {
+      nextEl: '.swiper-button-next',
+      prevEl: '.swiper-button-prev',
+    },
+    loop: true,
+    autoplay: {
+      delay: 5000,
+      disableOnInteraction: false,
+    },
+    speed: 700,
+  });
+}
+
+/* =======================
+   TEAM SLIDER
+======================= */
+if (document.querySelector('.team-slider')) {
+  new Swiper('.team-slider', {
+    loop: true,
+    spaceBetween: 20,
+    breakpoints: {
+      0: { slidesPerView: 1 },
+      768: { slidesPerView: 2 },
+      1020: { slidesPerView: 3 },
+    },
+    autoplay: {
+      delay: 3000,
+      disableOnInteraction: false,
+    },
+  });
+}
+
+/* =======================
+   SCROLL REVEAL
+======================= */
+const revealElements = document.querySelectorAll(
+  'section, .solutions-card, .product .box, .stats-card, .project-card, .testimonial-card, .clients-pill'
+);
+
+const revealObserver = new IntersectionObserver(
+  entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  },
+  { threshold: 0.15 }
+);
+
+revealElements.forEach(el => {
+  el.classList.add('reveal');
+  revealObserver.observe(el);
+});
+
+/* =======================
+   PRELOADER
+======================= */
+window.addEventListener('load', () => {
+  const preloader = document.getElementById('preloader');
+  if (preloader) {
+    preloader.classList.add('hidden');
+    setTimeout(() => (preloader.style.display = 'none'), 500);
+  }
+});
+
+/* =======================
+   TYPING EFFECT
+======================= */
+const typedElement = document.querySelector('.typed');
+if (typedElement) {
+  const words = ['modern businesses', 'smart industries', 'future tech'];
+  let wordIndex = 0;
+  let charIndex = 0;
+  let isDeleting = false;
+
+  function typeWriter() {
+    const currentWord = words[wordIndex];
+    typedElement.textContent = isDeleting
+      ? currentWord.substring(0, charIndex--)
+      : currentWord.substring(0, charIndex++);
+
+    if (!isDeleting && charIndex === currentWord.length) {
+      isDeleting = true;
+      setTimeout(typeWriter, 1500);
+    } else if (isDeleting && charIndex === 0) {
+      isDeleting = false;
+      wordIndex = (wordIndex + 1) % words.length;
+      setTimeout(typeWriter, 400);
+    } else {
+      setTimeout(typeWriter, isDeleting ? 80 : 120);
+    }
+  }
+  typeWriter();
+}
+
+/* =======================
+   ACTIVE NAVBAR ON SCROLL
+======================= */
+const sections = document.querySelectorAll('section');
+const navLinks = document.querySelectorAll('header .navbar a');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(section => {
+    if (window.scrollY >= section.offsetTop - section.clientHeight / 3) {
+      current = section.id;
+    }
+  });
+
+  navLinks.forEach(link => {
+    link.classList.toggle(
+      'active',
+      link.getAttribute('href')?.includes(current)
+    );
+  });
+});
+
+/* =======================
+   BACK TO TOP
+======================= */
+const backToTop = document.getElementById('back-to-top');
+window.addEventListener('scroll', () => {
+  if (backToTop) {
+    backToTop.classList.toggle('show', window.scrollY > 300);
+  }
+});
+
+/* =======================
+   STATS COUNTER
+======================= */
+const statsCards = document.querySelectorAll('.stats-card');
+
+const counterObserver = new IntersectionObserver(
+  entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const counter = entry.target.querySelector('h3');
+        if (counter && !counter.classList.contains('animated')) {
+          counter.classList.add('animated');
+          animateCounter(counter);
+        }
+      }
+    });
+  },
+  { threshold: 0.5 }
+);
+
+statsCards.forEach(card => {
+  const h3 = card.querySelector('h3');
+  if (h3) {
+    h3.dataset.target = h3.innerText.replace('+', '');
+    h3.innerText = '0';
+    counterObserver.observe(card);
+  }
+});
+
+function animateCounter(counter) {
+  const target = +counter.dataset.target;
+  const increment = target / 200;
+
+  const update = () => {
+    const current = +counter.innerText;
+    if (current < target) {
+      counter.innerText = Math.ceil(current + increment);
+      requestAnimationFrame(update);
+    } else {
+      counter.innerText = target;
+    }
+  };
+  update();
+}
+
+/* =======================
+   🔥 WHAT WE BUILD – PERFECT SYNC (LOCKED HEIGHT)
+======================= */
+const items = document.querySelectorAll('.build-item');
+const img = document.getElementById('buildImg');
+
+let index = 0;
+
+function showItem(i) {
+  items.forEach(item => item.classList.remove('active'));
+  items[i].classList.add('active');
+
+  img.style.opacity = 0;
+  setTimeout(() => {
+    img.src = items[i].dataset.img;
+    img.style.opacity = 1;
+  }, 200);
+}
+
+/* AUTO CHANGE (OPTIONAL) */
+setInterval(() => {
+  index = (index + 1) % items.length;
+  showItem(index);
+}, 10000);
