@@ -3,18 +3,9 @@
 ======================= */
 const navbar = document.querySelector('.navbar');
 const menuBtn = document.querySelector('.menu-btn');
-const faBars = document.querySelector('.fa-bars');
 
 if (menuBtn && navbar) {
-  menuBtn.addEventListener('click', () => {
-    navbar.classList.toggle('active');
-  });
-}
-
-if (faBars && navbar) {
-  faBars.addEventListener('click', () => {
-    navbar.classList.toggle('active');
-  });
+  menuBtn.addEventListener('click', () => navbar.classList.toggle('active'));
 }
 
 /* =======================
@@ -55,7 +46,7 @@ if (document.querySelector('.team-slider')) {
 }
 
 /* =======================
-   SCROLL REVEAL
+   ENHANCED SCROLL REVEAL - Cyamsys style
 ======================= */
 const revealElements = document.querySelectorAll(
   'section, .solutions-card, .product .box, .stats-card, .project-card, .testimonial-card, .clients-pill'
@@ -63,30 +54,44 @@ const revealElements = document.querySelectorAll(
 
 const revealObserver = new IntersectionObserver(
   entries => {
-    entries.forEach(entry => {
+    entries.forEach((entry, idx) => {
       if (entry.isIntersecting) {
+        entry.target.style.setProperty('--index', idx);
         entry.target.classList.add('visible');
         revealObserver.unobserve(entry.target);
       }
     });
   },
-  { threshold: 0.15 }
+  { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
 );
 
-revealElements.forEach(el => {
+revealElements.forEach((el, idx) => {
   el.classList.add('reveal');
+  el.style.setProperty('--index', idx);
   revealObserver.observe(el);
 });
 
 /* =======================
-   PRELOADER
+   SMOOTH SCROLL ENHANCEMENT
 ======================= */
-window.addEventListener('load', () => {
-  const preloader = document.getElementById('preloader');
-  if (preloader) {
-    preloader.classList.add('hidden');
-    setTimeout(() => (preloader.style.display = 'none'), 500);
-  }
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function (e) {
+    const href = this.getAttribute('href');
+    if (href === '#' || href === '#home') return;
+
+    e.preventDefault();
+    const target = document.querySelector(href);
+    if (target) {
+      const headerOffset = 80;
+      const elementPosition = target.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+    }
+  });
 });
 
 /* =======================
@@ -118,6 +123,21 @@ if (typedElement) {
   }
   typeWriter();
 }
+
+/* =======================
+   TRUST TEXT LOOP
+======================= */
+const trustTexts = document.querySelectorAll('.trust-text');
+let trustIndex = 0;
+
+if (trustTexts.length > 0) {
+  setInterval(() => {
+    trustTexts.forEach(text => text.classList.remove('active'));
+    trustIndex = (trustIndex + 1) % trustTexts.length;
+    trustTexts[trustIndex].classList.add('active');
+  }, 3000);
+}
+
 
 /* =======================
    ACTIVE NAVBAR ON SCROLL
@@ -197,26 +217,64 @@ function animateCounter(counter) {
 }
 
 /* =======================
-   🔥 WHAT WE BUILD – PERFECT SYNC (LOCKED HEIGHT)
+   WHAT WE BUILD – Number navigation (click + auto)
 ======================= */
 const items = document.querySelectorAll('.build-item');
 const img = document.getElementById('buildImg');
+const navBtns = document.querySelectorAll('.build-nav-btn');
+const buildWrapper = document.querySelector('.build-wrapper');
 
 let index = 0;
+let autoInterval;
 
 function showItem(i) {
+  if (!items[i]) return;
+
+  index = i;
+
   items.forEach(item => item.classList.remove('active'));
+  navBtns.forEach(btn => btn.classList.remove('active'));
+
   items[i].classList.add('active');
+  navBtns[i].classList.add('active');
 
   img.style.opacity = 0;
   setTimeout(() => {
     img.src = items[i].dataset.img;
     img.style.opacity = 1;
-  }, 200);
+  }, 250);
 }
 
-/* AUTO CHANGE (OPTIONAL) */
-setInterval(() => {
+/* CLICK */
+navBtns.forEach((btn, i) => {
+  btn.addEventListener('click', () => {
+    showItem(i);
+    buildWrapper.classList.add('user-interacted');
+  });
+});
+
+/* AUTO SLIDE */
+autoInterval = setInterval(() => {
+  if (buildWrapper.classList.contains('user-interacted')) return;
   index = (index + 1) % items.length;
   showItem(index);
-}, 10000);
+}, 8000);
+
+/* =======================
+   SMOOTH SCROLL MOMENTUM - Cyamsys style
+======================= */
+let isScrolling = false;
+let scrollTimeout;
+
+window.addEventListener('scroll', () => {
+  if (!isScrolling) {
+    document.body.classList.add('is-scrolling');
+    isScrolling = true;
+  }
+
+  clearTimeout(scrollTimeout);
+  scrollTimeout = setTimeout(() => {
+    document.body.classList.remove('is-scrolling');
+    isScrolling = false;
+  }, 150);
+}, { passive: true });
