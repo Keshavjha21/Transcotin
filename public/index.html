@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- swipper cdn  -->
     <link rel="stylesheet" href="https://unpkg.com/swiper@8/swiper-bundle.min.css" />
+    <link rel="icon" href="./assets/img/logo/TSS.jpeg" type="image/jpeg">
     <link rel="stylesheet" href="assets/css/style.css">
     <title>TSS</title>
 </head>
@@ -124,7 +125,7 @@
                                 Together, we create high-performance software solutions that are not just compliant—but
                                 smart, scalable, and built for real-world business challenges.</li>
 
-                            <li><strong>Transcotin</strong> provides industry-specific business software designed around
+                            <li><strong>Transcontin</strong> provides industry-specific business software designed around
                                 the
                                 needs of Manufacturing, Chemical, Food & Beverages, Travel & Transportation, Retail,
                                 Apparel, Garment, Electronics, Education, Automation and other services organizations.
@@ -627,20 +628,21 @@
                 <div class="contact-form">
                     <h3>Get in Touch</h3>
 
-                    <form>
+                    <form id="contactForm">
                         <div class="input-group">
-                            <input type="text" placeholder="Full Name" required>
-                            <input type="email" placeholder="Email Address" required>
+                            <input type="text" name="name" placeholder="Full Name" required>
+                            <input type="email" name="email" placeholder="Email Address" required>
                         </div>
 
                         <div class="input-group">
-                            <input type="tel" placeholder="Phone Number" required>
-                            <input type="text" placeholder="Company Name" required>
+                            <input type="tel" name="phone" placeholder="Phone Number" required>
+                            <input type="text" name="company" placeholder="Company Name" required>
                         </div>
 
-                        <textarea placeholder="Tell us about your requirement" required></textarea>
+                        <textarea name="message" placeholder="Tell us about your requirement" required></textarea>
 
                         <button type="submit">Send Message</button>
+                        <p id="formStatus" style="margin-top:15px;"></p>
                     </form>
                 </div>
 

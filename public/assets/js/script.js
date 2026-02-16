@@ -3,10 +3,24 @@
 ======================= */
 const navbar = document.querySelector('.navbar');
 const menuBtn = document.querySelector('.menu-btn');
+const navLinks = document.querySelectorAll('.navbar a');
 
+/* TOGGLE MENU */
 if (menuBtn && navbar) {
-  menuBtn.addEventListener('click', () => navbar.classList.toggle('active'));
+  menuBtn.addEventListener('click', () => {
+    navbar.classList.toggle('active');
+  });
 }
+
+/* AUTO CLOSE ON LINK CLICK (MOBILE) */
+navLinks.forEach(link => {
+  link.addEventListener('click', () => {
+    if (navbar.classList.contains('active')) {
+      navbar.classList.remove('active');
+    }
+  });
+});
+
 
 /* =======================
    HERO SLIDER
@@ -143,7 +157,7 @@ if (trustTexts.length > 0) {
    ACTIVE NAVBAR ON SCROLL
 ======================= */
 const sections = document.querySelectorAll('section');
-const navLinks = document.querySelectorAll('header .navbar a');
+// const navLinks = document.querySelectorAll('header .navbar a');
 
 window.addEventListener('scroll', () => {
   let current = '';
@@ -278,3 +292,34 @@ window.addEventListener('scroll', () => {
     isScrolling = false;
   }, 150);
 }, { passive: true });
+
+
+const form = document.getElementById("contactForm");
+const statusText = document.getElementById("formStatus");
+
+form.addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  if (statusText) statusText.innerText = "Sending...";
+
+  fetch("https://script.google.com/macros/s/AKfycbxpWvPvjocpVh2tPCtTTkEDVWRm4F2bO1Qxsl7mblhEOiwDKoWLB8cnV8raY8zLWa0/exec", {
+    method: "POST",
+    body: new FormData(form)
+  })
+    .then(res => res.json())
+    .then(data => {
+      console.log("Server response:", data);
+
+      if (data.status === "success") {
+        if (statusText) statusText.innerText = "✅ Message sent successfully!";
+        form.reset();
+      } else {
+        if (statusText) statusText.innerText = "❌ " + (data.message || "Something went wrong");
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      if (statusText) statusText.innerText = "❌ Network error";
+    });
+});
+
